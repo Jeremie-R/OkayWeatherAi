@@ -1,5 +1,3 @@
-A calmer day view.
+Fixes a widget glitch where, once a reading went stale, the observation time was drawn underneath the weather icon and showed through as stray characters. It now sits above the temperature, clear of the icon.
 
-The hourly timeline no longer labels every reading — it marks the start, the low, the high and the end, and shows a weather icon only where the weather actually changes.
-
-The two-hour block you are in is now highlighted, the charts no longer clip the first and last hours of the day, and the sun bar finally looks right in dark mode.
+Settings also gains a Feedback section: rate the app on Google Play, or send a note by email.

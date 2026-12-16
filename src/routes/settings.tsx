@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight, Mail, Star } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { WeatherIcon } from "@/components/WeatherIcon";
 import { useSettings } from "@/hooks/use-settings";
@@ -31,6 +31,9 @@ function SettingsPage() {
   // Resolved in an effect so the server render and the first client render
   // agree — Capacitor only exists in the Android shell.
   const [native, setNative] = useState(false);
+  // Enriched after hydration; the server renders the plain mailto.
+  const [mailto, setMailto] = useState(FEEDBACK_MAILTO);
+  useEffect(() => setMailto(feedbackMailto()), []);
   const [widget, setWidget] = useState<WidgetConfig | null>(null);
 
   useEffect(() => {
@@ -244,6 +247,21 @@ function SettingsPage() {
             </Section>
           )}
 
+          <Section title="Feedback">
+            <LinkRow
+              icon={<Star className="h-4 w-4" />}
+              label="Rate Okay Weather"
+              hint="A review on Google Play helps more than you'd think."
+              href={PLAY_URL}
+            />
+            <LinkRow
+              icon={<Mail className="h-4 w-4" />}
+              label="Send feedback"
+              hint={FEEDBACK_EMAIL}
+              href={mailto}
+            />
+          </Section>
+
           <p className="px-1 text-[10px] leading-relaxed text-muted-foreground">
             Forecast by OpenWeatherMap and Open-Meteo · Radar from RainViewer · Base map ©
             OpenStreetMap contributors, © CARTO
@@ -251,6 +269,55 @@ function SettingsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+const PLAY_URL = "https://play.google.com/store/apps/details?id=com.roberrini.okayweather";
+const FEEDBACK_EMAIL = "contact@roberrini.com";
+
+const FEEDBACK_SUBJECT = encodeURIComponent("Okay Weather feedback");
+/** Plain mailto, safe to render on the server and before hydration. */
+const FEEDBACK_MAILTO = `mailto:${FEEDBACK_EMAIL}?subject=${FEEDBACK_SUBJECT}`;
+
+/**
+ * Prefill the platform in the body — most reports are "the widget is wrong"
+ * or "it looks odd on my phone", and neither is answerable without knowing
+ * the build. Client-only: this page is server-rendered, so reading navigator
+ * during render bakes the *server's* user agent into the link.
+ */
+function feedbackMailto(): string {
+  if (typeof navigator === "undefined") return FEEDBACK_MAILTO;
+  const platform = isNative() ? "Android app" : "Web";
+  const body = `\n\n---\nPlatform: ${platform}\n${navigator.userAgent}`;
+  return `${FEEDBACK_MAILTO}&body=${encodeURIComponent(body)}`;
+}
+
+/** A tappable row that leaves the app — store listing, mail client. */
+function LinkRow({
+  icon,
+  label,
+  hint,
+  href,
+}: {
+  icon: ReactNode;
+  label: string;
+  hint: string;
+  href: string;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="-mx-1 flex items-center gap-3 rounded-2xl px-1 py-1.5 transition hover:bg-muted/50"
+    >
+      <span className="text-muted-foreground">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium">{label}</span>
+        <span className="block truncate text-[11px] text-muted-foreground">{hint}</span>
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+    </a>
   );
 }
 

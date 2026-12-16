@@ -155,6 +155,10 @@ private fun WeatherWidgetContent() {
  */
 private const val TEMP_BOX_LEFT = 0.43f
 private const val TEMP_BOX_TOP = 0.235f
+// A stale reading adds a caption line above the temperature. Lift the column
+// by half that line so the pair stays centred on the top-right lobe (0.64,
+// 0.36) instead of sagging into the icon's lobe.
+private const val TEMP_BOX_TOP_STALE = 0.185f
 private const val TEMP_BOX_WIDTH = 0.42f
 private const val TEMP_FONT = 0.21f
 private const val STALE_FONT = 0.075f
@@ -182,8 +186,25 @@ private fun TemperaturePill(snapshot: WeatherSnapshot?, onClick: Action, pack: I
             colorFilter = ColorFilter.tint(GlanceTheme.colors.surface),
         )
         val stale = snapshot?.isStale() == true
-        Box(modifier = GlanceModifier.padding(start = ox + s * TEMP_BOX_LEFT, top = oy + s * TEMP_BOX_TOP)) {
+        val top = if (stale) TEMP_BOX_TOP_STALE else TEMP_BOX_TOP
+        Box(modifier = GlanceModifier.padding(start = ox + s * TEMP_BOX_LEFT, top = oy + s * top)) {
             Column(modifier = GlanceModifier.width(s * TEMP_BOX_WIDTH)) {
+                // The timestamp goes ABOVE the temperature. Below it, the line
+                // falls inside the icon's lobe, and since the icon is a later
+                // sibling in this Box it paints over the text — which read as
+                // stray characters leaking out from behind the icon.
+                if (stale && snapshot != null) {
+                    Text(
+                        text = formatClock(context, snapshot.dt),
+                        modifier = GlanceModifier.fillMaxWidth(),
+                        style = TextStyle(
+                            color = GlanceTheme.colors.onSurfaceVariant,
+                            fontSize = (s.value * STALE_FONT).sp,
+                            textAlign = TextAlign.Center,
+                        ),
+                        maxLines = 1,
+                    )
+                }
                 Text(
                     text = snapshot?.let { "${it.tempC.roundToInt()}°" }
                         ?: context.getString(R.string.widget_temp_placeholder),
@@ -198,18 +219,6 @@ private fun TemperaturePill(snapshot: WeatherSnapshot?, onClick: Action, pack: I
                     ),
                     maxLines = 1,
                 )
-                if (stale && snapshot != null) {
-                    Text(
-                        text = formatClock(context, snapshot.dt),
-                        modifier = GlanceModifier.fillMaxWidth(),
-                        style = TextStyle(
-                            color = GlanceTheme.colors.onSurfaceVariant,
-                            fontSize = (s.value * STALE_FONT).sp,
-                            textAlign = TextAlign.Center,
-                        ),
-                        maxLines = 1,
-                    )
-                }
             }
         }
         Box(modifier = GlanceModifier.padding(start = ox + s * ICON_LEFT, top = oy + s * ICON_TOP)) {
