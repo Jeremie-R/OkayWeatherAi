@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Okay Weather wide widget metadata (referenced from the
+  WideWeatherWidgetReceiver <meta-data> entry in AndroidManifest.xml).
+
+  4x2. Cell math: n cells = 70dp * n - 30dp, so 4 wide = 250dp and 2 tall =
+  110dp. Horizontal resizing is allowed because the outlook row simply gets
+  roomier; vertical is not, as the header and capsules are sized for 2 cells.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/wide_widget_description"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="180dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal"
+    android:widgetCategory="home_screen"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/glance_default_loading_layout" />

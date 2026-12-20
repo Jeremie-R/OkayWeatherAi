@@ -5,7 +5,7 @@ import { WeatherIcon } from "@/components/WeatherIcon";
 import { useSettings } from "@/hooks/use-settings";
 import { getLast } from "@/lib/geo";
 import { getWidgetConfig, isNative, setWidgetConfig, type WidgetConfig } from "@/lib/native";
-import { MATERIAL_COLOR_PRESETS, WALLPAPER, type IconPack, type Settings } from "@/lib/settings";
+import { type IconPack, type Settings } from "@/lib/settings";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -17,13 +17,14 @@ export const Route = createFileRoute("/settings")({
   component: SettingsPage,
 });
 
-/** One code, shown in every pack — mostly cloudy reads clearly in all three. */
+/** One code, shown in every pack — mostly cloudy reads clearly in all four. */
 const ICON_SAMPLE = "04d";
 
 const ICON_PACK_LABELS: Record<IconPack, string> = {
   modern: "Modern",
   candy: "Candy",
   classic: "Classic",
+  minimal: "Minimal",
 };
 
 function SettingsPage() {
@@ -78,57 +79,18 @@ function SettingsPage() {
                 onChange={(v) => set("style", v)}
                 options={[
                   { value: "modern", label: "Modern" },
-                  { value: "material", label: "Material" },
-                  { value: "frosted", label: "Frosted" },
+                  { value: "nocturne", label: "Nocturne" },
+                  { value: "paper", label: "Paper" },
                 ]}
               />
             </Row>
-            {settings.style === "material" && (
-              <Row
-                label="Colour"
-                hint={
-                  settings.materialColor === WALLPAPER
-                    ? native
-                      ? "Following your wallpaper."
-                      : "Wallpaper colours need the Android app; using the app's own palette here."
-                    : "A fixed colour, the same everywhere."
-                }
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  {MATERIAL_COLOR_PRESETS.map((c) => {
-                    const active = settings.materialColor === c.value;
-                    const isWallpaper = c.value === WALLPAPER;
-                    return (
-                      <button
-                        key={c.value}
-                        type="button"
-                        onClick={() => set("materialColor", c.value)}
-                        aria-pressed={active}
-                        aria-label={c.label}
-                        title={c.label}
-                        className={`h-9 w-9 rounded-full border transition ${
-                          active
-                            ? "border-foreground/70 ring-2 ring-foreground/30"
-                            : "border-border/60 hover:border-foreground/40"
-                        }`}
-                        style={
-                          isWallpaper
-                            ? {
-                                backgroundImage:
-                                  "conic-gradient(#e57373,#ba68c8,#64b5f6,#4db6ac,#fff176,#e57373)",
-                              }
-                            : { backgroundColor: c.value }
-                        }
-                      />
-                    );
-                  })}
-                </div>
-              </Row>
-            )}
           </Section>
 
           <Section title="Icons">
-            <div className="grid grid-cols-3 gap-2">
+            {/* Two across, not three: with four packs a 3-up grid leaves an
+                orphan on its own row, and at 390px a 4-up one squeezes the
+                labels. */}
+            <div className="grid grid-cols-2 gap-2">
               {(Object.keys(ICON_PACK_LABELS) as IconPack[]).map((pack) => {
                 const active = settings.iconPack === pack;
                 return (
@@ -137,10 +99,13 @@ function SettingsPage() {
                     type="button"
                     onClick={() => set("iconPack", pack)}
                     aria-pressed={active}
-                    className={`flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 transition ${
+                    // A filled tile rather than a bordered one: paper sets
+                    // --border transparent, which left the unselected packs
+                    // with no edge at all and made the selected one shout.
+                    className={`flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 transition ${
                       active
-                        ? "border-foreground/70 bg-muted/50"
-                        : "border-border/60 hover:bg-muted/30"
+                        ? "bg-muted ring-2 ring-foreground/50"
+                        : "bg-muted/40 hover:bg-muted/70"
                     }`}
                   >
                     <WeatherIcon code={ICON_SAMPLE} pack={pack} size={44} />
@@ -323,13 +288,13 @@ function LinkRow({
 
 const STYLE_HINTS: Record<Settings["style"], string> = {
   modern: "Bordered cards on a plain background.",
-  material: "Sections set apart by colour instead of borders.",
-  frosted: "Translucent cards over a colour gradient.",
+  nocturne: "A deep field, roomy corners and one electric accent.",
+  paper: "Borderless cards floating on a cool grey page.",
 };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-3xl border border-border/60 bg-card p-4">
+    <section className="app-card rounded-3xl border border-border/60 bg-card p-4">
       <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
         {title}
       </h2>
@@ -364,7 +329,7 @@ function Segmented<T extends string>({
   options: { value: T; label: string }[];
 }) {
   return (
-    <div role="group" className="flex w-full items-stretch gap-1 rounded-full bg-muted/60 p-1">
+    <div role="group" className="flex w-full items-stretch gap-1 rounded-full bg-muted p-1">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -373,9 +338,12 @@ function Segmented<T extends string>({
             type="button"
             onClick={() => onChange(o.value)}
             aria-pressed={active}
+            // The accent, not the page colour. bg-background on a bg-muted
+            // track is a tonal step in modern and all but invisible in the
+            // other two, where page and card sit close together by design.
             className={`flex-1 rounded-full px-3 py-1.5 text-xs font-medium transition ${
               active
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >

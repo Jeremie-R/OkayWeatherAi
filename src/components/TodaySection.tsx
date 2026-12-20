@@ -85,10 +85,10 @@ export function TodaySection({
   const upcoming = buildUpcomingRain(data.minutely, current.dt);
 
   return (
-    <section className="px-5">
+    <section className="app-section px-5">
       <button
         onClick={onOpenDay}
-        className="w-full rounded-3xl bg-card border border-border/60 p-6 shadow-sm text-left transition hover:bg-muted/40"
+        className="app-card w-full rounded-3xl bg-card border border-border/60 p-6 text-left transition hover:bg-muted/40"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -197,6 +197,12 @@ export function TodaySection({
                     fill: "var(--foreground)",
                     fontSize: 11,
                     fontWeight: 600,
+                    // The rain bars share this plot area, so a label can land
+                    // on one. A card-coloured halo keeps it legible wherever
+                    // it falls instead of going dark-on-blue.
+                    stroke: "var(--card)",
+                    strokeWidth: 3,
+                    paintOrder: "stroke",
                   }}
                 />
               </Line>

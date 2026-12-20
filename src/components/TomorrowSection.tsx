@@ -61,14 +61,14 @@ export function TomorrowSection({
   const dayWind = tomorrowHours.length ? msToKmh(avg(tomorrowHours.map((h) => h.wind_speed))) : 0;
 
   return (
-    <section className="px-5">
-      <h2 className="mb-3 flex items-center gap-2 text-base font-semibold tracking-tight">
+    <section className="app-section px-5">
+      <h2 className="app-section-title mb-3 flex items-center gap-2 text-base font-semibold tracking-tight">
         <span className="h-4 w-0.5 rounded-full bg-foreground" />
         Tomorrow
       </h2>
       <button
         onClick={() => onOpenDetails(1)}
-        className="w-full rounded-3xl border border-border/60 bg-card p-4 text-left shadow-sm transition hover:bg-muted/40"
+        className="app-card w-full rounded-3xl border border-border/60 bg-card p-4 text-left transition hover:bg-muted/40"
       >
         <div className="grid grid-cols-3 gap-2">
           {parts.map((p) => (

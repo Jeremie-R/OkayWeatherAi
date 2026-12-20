@@ -11,4 +11,7 @@
     <string name="widget_temp_placeholder">–</string>
     <string name="widget_no_data">Weather not loaded yet</string>
     <string name="widget_rain_summary">Rain: %1$s</string>
+    <string name="widget_no_outlook">Outlook not loaded yet</string>
+    <string name="wide_widget_label">Okay Weather · Week</string>
+    <string name="wide_widget_description">The place, the current temperature and the next few days.</string>
 </resources>
