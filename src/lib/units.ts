@@ -69,3 +69,12 @@ export function formatClock(unix: number, tzOffsetSec: number, clock: ClockForma
   }
   return `${String(h).padStart(2, "0")}:${mm}`;
 }
+
+/**
+ * Millimetres of rain, trimmed. Sub-millimetre amounts need a second decimal
+ * to say anything at all, but "0.40 mm" reads as false precision — so the
+ * trailing zero goes.
+ */
+export function formatMm(mm: number): string {
+  return `${Number(mm.toFixed(mm >= 1 ? 1 : 2))} mm`;
+}

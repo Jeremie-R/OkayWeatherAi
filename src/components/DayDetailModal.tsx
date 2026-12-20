@@ -14,7 +14,7 @@ import {
 } from "recharts";
 import { WeatherIcon } from "./WeatherIcon";
 import { useSettings } from "@/hooks/use-settings";
-import { formatHour, formatTemp, formatWind, toDisplayTemp } from "@/lib/units";
+import { formatHour, formatMm, formatTemp, formatWind, toDisplayTemp } from "@/lib/units";
 import { SunMoonCard } from "./SunMoonSection";
 import type { OneCallResponse } from "@/lib/owm";
 import type { OmHourly } from "@/lib/openmeteo";
@@ -25,6 +25,9 @@ import {
   windTier,
   windTierTitle,
   WIND_TIER_COLOR,
+  bandCeiling,
+  RAIN_LADDER,
+  WIND_LADDER,
   averageDegrees,
   cardinalFromDeg,
   degDelta,
@@ -299,6 +302,14 @@ export function DayDetailModal({
 
   const hasRain = chartData.some((d) => d.rain > 0 || d.pop >= 25);
 
+  // Both bar charts run on a fixed ladder rather than their own peak, so a
+  // quiet day draws short bars instead of filling the card like a storm. The
+  // peak then rides in the card header — magnitude without an axis gutter.
+  const rainPeak = chartData.reduce((m, d) => Math.max(m, d.rain), 0);
+  const rainCeiling = bandCeiling(rainPeak, RAIN_LADDER);
+  const windPeak = chartData.reduce((m, d) => Math.max(m, d.wind), 0);
+  const windCeiling = bandCeiling(windPeak, WIND_LADDER);
+
   // Wind day-level tier from mean of bucketed winds
   const dayMeanWind =
     chartData.length > 0 ? chartData.reduce((s, d) => s + d.wind, 0) / chartData.length : windKmh;
@@ -491,7 +502,7 @@ export function DayDetailModal({
             </ChartCard>
 
             {hasRain && (
-              <ChartCard title="Rain">
+              <ChartCard title="Rain" aside={`peak ${formatMm(rainPeak)}`}>
                 <div className="relative h-36 -mx-2">
                   <CurrentBlockBand index={currentBlock} className="top-4 bottom-5" />
                   <ResponsiveContainer width="100%" height="100%">
@@ -506,7 +517,7 @@ export function DayDetailModal({
                         tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
                         interval={1}
                       />
-                      <YAxis hide domain={[0, "dataMax + 0.5"]} />
+                      <YAxis hide domain={[0, rainCeiling]} />
                       <Tooltip
                         contentStyle={{
                           borderRadius: 12,
@@ -533,7 +544,7 @@ export function DayDetailModal({
               </ChartCard>
             )}
 
-            <ChartCard title={windTitle}>
+            <ChartCard title={windTitle} aside={`peak ${formatWind(windPeak, settings.wind)}`}>
               <div className="relative h-44 -mx-2">
                 <CurrentBlockBand index={currentBlock} className="top-7 bottom-5" />
                 <ResponsiveContainer width="100%" height="100%">
@@ -548,7 +559,7 @@ export function DayDetailModal({
                       tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
                       interval={1}
                     />
-                    <YAxis hide domain={[0, "dataMax + 2"]} />
+                    <YAxis hide domain={[0, windCeiling]} />
                     <Tooltip
                       contentStyle={{
                         borderRadius: 12,
@@ -650,13 +661,26 @@ function CurrentBlockBand({ index, className = "" }: { index: number; className?
   );
 }
 
-function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
+function ChartCard({
+  title,
+  aside,
+  children,
+}: {
+  title: string;
+  /** Right-aligned readout beside the title — the peak, so the chart can be
+   *  read for magnitude without a numeric axis down the side. */
+  aside?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="px-5 mt-4">
       <div className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {title}
-        </h3>
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {title}
+          </h3>
+          {aside && <span className="text-xs text-muted-foreground tabular-nums">{aside}</span>}
+        </div>
         <div className="mt-2">{children}</div>
       </div>
     </section>

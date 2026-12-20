@@ -134,3 +134,28 @@ export function localDayLabel(
   const short = idx === 0 ? "Today" : idx === 1 ? "Tomorrow" : dayNames[d.getUTCDay()];
   return { short, date: `${d.getUTCDate()} ${monthNames[d.getUTCMonth()]}` };
 }
+
+/**
+ * Snap a chart's upper bound to a fixed ladder instead of the day's own peak.
+ *
+ * Every chart used to auto-scale to `dataMax`, which meant a 0.2 mm drizzle
+ * drew exactly the same bars as a 20 mm downpour — the shape was readable but
+ * the magnitude was not, so a calm day looked as dramatic as a storm. Snapping
+ * to a ladder keeps bars comparable from one day to the next: a quiet day now
+ * reads as quiet because its bars stay short.
+ *
+ * Past the top of the ladder the bound grows in whole multiples of its largest
+ * step, so genuinely extreme values still fit rather than clipping.
+ */
+export function bandCeiling(peak: number, ladder: readonly number[]): number {
+  for (const step of ladder) if (peak <= step) return step;
+  const top = ladder[ladder.length - 1];
+  return Math.ceil(peak / top) * top;
+}
+
+/** mm of rain in an hour: drizzle, light, moderate, heavy, torrential. */
+export const RAIN_LADDER = [1, 2.5, 7.5, 20, 50] as const;
+
+/** km/h of wind. The first three steps are windTier()'s own thresholds, so
+ *  bar height and bar colour tell the same story. */
+export const WIND_LADDER = [10, 25, 50, 90, 140] as const;

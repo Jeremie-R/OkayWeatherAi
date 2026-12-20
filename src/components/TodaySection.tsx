@@ -8,13 +8,23 @@ import {
   Tooltip,
   LabelList,
 } from "recharts";
+import { ChevronRight, CloudRain, Leaf, Sun } from "lucide-react";
 import { WeatherIcon } from "./WeatherIcon";
 import { WindChip } from "./WindChip";
 import type { OneCallResponse } from "@/lib/owm";
+import {
+  aqiTier,
+  AQI_TIER_LABEL,
+  AQI_TIER_COLOR,
+  uvTier,
+  UV_TIER_LABEL,
+  UV_TIER_COLOR,
+  type AirQuality,
+} from "@/lib/airquality";
 import { buildCtx, pickQuote } from "@/lib/quotes";
-import { localHour, msToKmh } from "@/lib/weather";
+import { bandCeiling, localHour, msToKmh, RAIN_LADDER } from "@/lib/weather";
 import { useSettings } from "@/hooks/use-settings";
-import { formatHour, formatTemp, toDisplayTemp } from "@/lib/units";
+import { formatHour, formatMm, formatTemp, toDisplayTemp } from "@/lib/units";
 import { buildUpcomingRain } from "@/lib/upcomingRain";
 import { UpcomingRainChart } from "./UpcomingRainSection";
 import { SunArc } from "./SunMoonSection";
@@ -22,10 +32,12 @@ import { SunArc } from "./SunMoonSection";
 export function TodaySection({
   data,
   locName,
+  aqi,
   onOpenDay,
 }: {
   data: OneCallResponse;
   locName: string;
+  aqi: AirQuality | null;
   onOpenDay?: () => void;
 }) {
   const { settings } = useSettings();
@@ -40,6 +52,7 @@ export function TodaySection({
     hour: localHour(current.dt, timezone_offset),
   });
   const quote = pickQuote(ctx);
+  const uvi = current.uvi ?? 0;
 
   const slice = hourly.slice(0, 8);
   // The chart plots display units so the axis and labels agree with the
@@ -56,6 +69,11 @@ export function TodaySection({
     label: i === minIdx ? `${tMin}°` : i === maxIdx ? `${tMax}°` : "",
   }));
   const hasRain = chartData.some((d) => d.rain > 0);
+  // Fixed ladder, not the slice's own peak: otherwise a 0.2 mm drizzle drew
+  // the same bars as a downpour. The tallest bar carries the value, so the
+  // scale stays readable without an axis down the side.
+  const rainPeak = Math.max(...chartData.map((d) => d.rain), 0);
+  const rainCeiling = bandCeiling(rainPeak, RAIN_LADDER);
 
   // Icon row: show first, last, and any change vs. previous
   const iconCodes = slice.map((h) => h.weather[0].icon);
@@ -91,8 +109,35 @@ export function TodaySection({
 
         <p className="mt-4 text-sm italic text-foreground/70">"{quote}"</p>
 
-        <div className="mt-4 flex items-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <WindChip kmh={windKmh} showSpeed />
+          {/* UV only once it is worth acting on — a "Low" chip at 3am is noise.
+              Air quality always, since it is the reading people came for and
+              it was previously buried at the foot of the day view. */}
+          {uvi >= 3 && (
+            <ReadingChip
+              icon={<Sun className="h-3.5 w-3.5" />}
+              label="UV"
+              value={UV_TIER_LABEL[uvTier(uvi)]}
+              color={UV_TIER_COLOR[uvTier(uvi)]}
+            />
+          )}
+          {hasRain && (
+            <ReadingChip
+              icon={<CloudRain className="h-3.5 w-3.5" />}
+              label="Rain"
+              value={`peak ${formatMm(rainPeak)}`}
+              color="var(--chart-rain)"
+            />
+          )}
+          {aqi != null && (
+            <ReadingChip
+              icon={<Leaf className="h-3.5 w-3.5" />}
+              label="Air"
+              value={AQI_TIER_LABEL[aqiTier(aqi.aqi)]}
+              color={AQI_TIER_COLOR[aqiTier(aqi.aqi)]}
+            />
+          )}
         </div>
 
         <div className="mt-6 -mx-2 h-44">
@@ -104,7 +149,7 @@ export function TodaySection({
                 tickLine={false}
                 tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
               />
-              <YAxis yAxisId="rain" hide domain={[0, "dataMax + 0.5"]} />
+              <YAxis yAxisId="rain" hide domain={[0, rainCeiling]} />
               <YAxis yAxisId="temp" hide domain={["dataMin - 2", "dataMax + 2"]} />
               <Tooltip
                 cursor={{ fill: "var(--muted)", opacity: 0.4 }}
@@ -176,7 +221,7 @@ export function TodaySection({
                   Upcoming rain
                 </p>
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  peak {upcoming.peakMm.toFixed(upcoming.peakMm >= 1 ? 1 : 2)} mm/h
+                  peak {formatMm(upcoming.peakMm)}/h
                 </span>
               </div>
               <p className="mt-1 text-sm text-foreground/80">{upcoming.summary}</p>
@@ -196,7 +241,38 @@ export function TodaySection({
             tzOffset={timezone_offset}
           />
         </div>
+
+        {/* The whole card opens today's detail, but a hover tint says nothing
+            on a touch screen — without this row the hour-by-hour view had no
+            visible entrance at all. */}
+        <div className="mt-4 flex items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground">
+          Today in detail
+          <ChevronRight className="h-3.5 w-3.5" />
+        </div>
       </button>
     </section>
+  );
+}
+
+/** Small tinted reading beside the wind chip — UV, air quality. */
+function ReadingChip({
+  icon,
+  label,
+  value,
+  color,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  color: string;
+}) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/60 px-2.5 py-1 text-xs font-medium text-muted-foreground">
+      {icon}
+      {label}
+      <span className="font-semibold" style={{ color }}>
+        {value}
+      </span>
+    </span>
   );
 }

@@ -106,6 +106,7 @@ function Index() {
             <TodaySection
               data={query.data.owm}
               locName={location.name}
+              aqi={query.data.aqi}
               onOpenDay={() => setOpenDay(0)}
             />
             <TomorrowSection data={query.data.owm} onOpenDetails={(i) => setOpenDay(i)} />
