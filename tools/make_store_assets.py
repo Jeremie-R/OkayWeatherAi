@@ -52,10 +52,12 @@ THUMB_W = 420
 # widget is a speck at listing-thumbnail size.
 SCREENSHOTS = [
     ("01-today.png", "Today, at a glance", None),
+    ("07-paper.png", "Light or dark.\nYour call.", None),
+    ("08-widget-week.png", "The week on\nyour home screen", (0, 0, 1280, 1560)),
     ("02-widget-rain.png", "The widget knows\nwhen rain is coming", (0, 0, 1280, 1560)),
     ("03-day.png", "Hour by hour, any day", None),
     ("04-map.png", "Live rain radar", None),
-    ("05-settings.png", "Three styles.\nThree icon sets.", None),
+    ("05-settings.png", "Three styles.\nFour icon sets.", None),
     ("06-widget-pill.png", "A quiet pill\nwhen it's dry", (0, 0, 1280, 1560)),
 ]
 
