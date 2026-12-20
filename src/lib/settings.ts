@@ -9,50 +9,49 @@
 export type ThemeMode = "system" | "light" | "dark";
 
 /**
- * One axis, three mutually exclusive looks:
+ * One axis, three mutually exclusive looks. All three are flat — the old
+ * styles leaned on drop shadows for separation, which read as muddy against
+ * the icons and fought the card borders for the same job.
+ *
  *   modern   - bordered cards on a plain background (the original look)
- *   material - Material You: sections separated by tonal fills, no borders,
- *              palette from the wallpaper or a chosen colour
- *   frosted  - translucent cards over a colour gradient
+ *   nocturne - deep field, generous radii, one electric accent, hairline
+ *              dashed rules; separation by contrast and glow, never shadow
+ *   paper    - borderless white cards floating on a cool grey page, lots of
+ *              air, ink-navy accents
  */
-export type AppStyle = "modern" | "material" | "frosted";
+export type AppStyle = "modern" | "nocturne" | "paper";
 
-export type IconPack = "modern" | "candy" | "classic";
+export type IconPack = "modern" | "candy" | "classic" | "minimal";
 export type TempUnit = "c" | "f";
 export type WindUnit = "kmh" | "ms" | "mph";
 export type ClockFormat = "24h" | "12h";
 
-/** "wallpaper" follows Android's own palette; anything else is a #rrggbb seed. */
-export const WALLPAPER = "wallpaper";
-
 export interface Settings {
   theme: ThemeMode;
   style: AppStyle;
-  /** Only meaningful when style is "material". */
-  materialColor: string;
   iconPack: IconPack;
   temp: TempUnit;
   wind: WindUnit;
   clock: ClockFormat;
 }
 
-export const ICON_PACKS: IconPack[] = ["modern", "candy", "classic"];
-export const APP_STYLES: AppStyle[] = ["modern", "material", "frosted"];
+export const ICON_PACKS: IconPack[] = ["modern", "candy", "classic", "minimal"];
+export const APP_STYLES: AppStyle[] = ["modern", "nocturne", "paper"];
 
-/** Seed colours offered alongside the wallpaper option. */
-export const MATERIAL_COLOR_PRESETS: { value: string; label: string }[] = [
-  { value: WALLPAPER, label: "Wallpaper" },
-  { value: "#9e93c7", label: "Lilac" },
-  { value: "#4b7fd6", label: "Blue" },
-  { value: "#2f9e7e", label: "Green" },
-  { value: "#d08a3e", label: "Amber" },
-  { value: "#c2548c", label: "Rose" },
-];
+/**
+ * Where people who chose a retired style land. Dropping them on the default
+ * would quietly undo a choice they made; these are the nearest survivors —
+ * frosted's translucent dark gradient reads closest to nocturne, material's
+ * flat tonal blocks closest to paper.
+ */
+const RETIRED_STYLES: Record<string, AppStyle> = {
+  frosted: "nocturne",
+  material: "paper",
+};
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   style: "modern",
-  materialColor: WALLPAPER,
   iconPack: "modern",
   temp: "c",
   wind: "kmh",
@@ -66,22 +65,18 @@ const TEMPS: TempUnit[] = ["c", "f"];
 const WINDS: WindUnit[] = ["kmh", "ms", "mph"];
 const CLOCKS: ClockFormat[] = ["24h", "12h"];
 
-const HEX = /^#[0-9a-f]{6}$/i;
-
 /** Never trust what's in storage — an old build may have written other values. */
 export function normalizeSettings(raw: unknown): Settings {
   const o = (raw ?? {}) as Partial<Settings>;
   const pick = <T>(value: unknown, allowed: T[], fallback: T): T =>
     allowed.includes(value as T) ? (value as T) : fallback;
-  const color =
-    typeof o.materialColor === "string" &&
-    (o.materialColor === WALLPAPER || HEX.test(o.materialColor))
-      ? o.materialColor
-      : DEFAULT_SETTINGS.materialColor;
+  const style =
+    typeof o.style === "string" && o.style in RETIRED_STYLES
+      ? RETIRED_STYLES[o.style]
+      : pick(o.style, APP_STYLES, DEFAULT_SETTINGS.style);
   return {
     theme: pick(o.theme, THEMES, DEFAULT_SETTINGS.theme),
-    style: pick(o.style, APP_STYLES, DEFAULT_SETTINGS.style),
-    materialColor: color,
+    style,
     iconPack: pick(o.iconPack, ICON_PACKS, DEFAULT_SETTINGS.iconPack),
     temp: pick(o.temp, TEMPS, DEFAULT_SETTINGS.temp),
     wind: pick(o.wind, WINDS, DEFAULT_SETTINGS.wind),
@@ -120,6 +115,11 @@ export function resolveTheme(mode: ThemeMode): "light" | "dark" {
 
 /** Status-bar / PWA theme colour per resolved theme. */
 const THEME_COLOR = { light: "#ffffff", dark: "#1a1c23" } as const;
+/** Per-style overrides where the page is not the stock background. */
+const STYLE_THEME_COLOR: Partial<Record<AppStyle, { light: string; dark: string }>> = {
+  nocturne: { light: "#eef2f8", dark: "#0b1017" },
+  paper: { light: "#eef1f7", dark: "#101216" },
+};
 
 /**
  * Push the settings that are expressed in CSS onto <html>. Tailwind's dark
@@ -135,9 +135,8 @@ export function applySettings(settings: Settings): void {
   // Tells the browser to render native widgets (scrollbars, form controls)
   // in the matching scheme.
   root.style.colorScheme = resolved;
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", THEME_COLOR[resolved]);
+  const color = (STYLE_THEME_COLOR[settings.style] ?? THEME_COLOR)[resolved];
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
 }
 
 /**
@@ -151,6 +150,9 @@ try{s=JSON.parse(localStorage.getItem(${JSON.stringify(SETTINGS_KEY)})||"{}")}ca
 var m=s.theme||"system";
 var dark=m==="dark"||(m==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
 d.classList.toggle("dark",dark);
-d.dataset.style=s.style||"modern";
+var st=s.style||"modern";
+if(st==="frosted")st="nocturne";else if(st==="material")st="paper";
+else if(st!=="modern"&&st!=="nocturne"&&st!=="paper")st="modern";
+d.dataset.style=st;
 d.style.colorScheme=dark?"dark":"light";
 }catch(e){}})();`;

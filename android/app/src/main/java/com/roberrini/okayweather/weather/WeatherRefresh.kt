@@ -28,7 +28,13 @@ class WeatherRefreshWorker(context: Context, params: WorkerParameters) :
     override suspend fun doWork(): Result {
         val location = WidgetLocation.resolve(applicationContext)
         val snapshot = try {
-            withContext(Dispatchers.IO) { WeatherApi.fetchCurrent(location.lat, location.lon) }
+            withContext(Dispatchers.IO) {
+                WeatherApi.fetchCurrent(
+                    location.lat,
+                    location.lon,
+                    WidgetSettings.placeName(applicationContext),
+                )
+            }
         } catch (e: IOException) {
             Log.w(TAG, "Weather fetch failed (attempt ${runAttemptCount + 1})", e)
             return if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()

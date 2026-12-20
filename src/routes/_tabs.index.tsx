@@ -101,7 +101,7 @@ function Index() {
           <ErrorState onRetry={() => query.refetch()} message={(query.error as Error).message} />
         )}
         {query.data && (
-          <div className="space-y-5 pb-10">
+          <div className="app-stack space-y-5 pb-10">
             <AlertRail alerts={query.data.owm.alerts} onOpen={() => setAlertsOpen(true)} />
             <TodaySection
               data={query.data.owm}

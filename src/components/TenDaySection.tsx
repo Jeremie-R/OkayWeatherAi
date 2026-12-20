@@ -19,12 +19,12 @@ export function TenDaySection({
   const periodMax = Math.max(...allDays.map((d) => d.temp.max));
   const range = Math.max(1, periodMax - periodMin);
   return (
-    <section className="px-5 pb-12">
-      <h2 className="mb-3 flex items-center gap-2 text-base font-semibold tracking-tight">
+    <section className="app-section px-5 pb-12">
+      <h2 className="app-section-title mb-3 flex items-center gap-2 text-base font-semibold tracking-tight">
         <span className="h-4 w-0.5 rounded-full bg-foreground" />
         Next days
       </h2>
-      <div className="rounded-3xl bg-card border border-border/60 divide-y divide-border/60 overflow-hidden">
+      <div className="app-card rounded-3xl bg-card border border-border/60 divide-y divide-border/60 overflow-hidden">
         {days.map(({ d, i: idx }) => {
           const { short, date } = localDayLabel(d.dt, data.timezone_offset, idx);
           const pop = Math.round(d.pop * 100);

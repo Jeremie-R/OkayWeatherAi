@@ -203,139 +203,294 @@
 /* ---------------------------------------------------------------------
  * Appearance styles (Settings → Appearance → Style).
  *
- * One axis, set as data-style on <html>:
- *   modern   - the stock look, nothing overridden here
- *   material - sections separated by tonal fills instead of borders; the
- *              palette itself is written inline by lib/materialyou.ts
- *   frosted  - translucent surfaces over a colour gradient
+ * One axis, set as data-style on <html>. Theme (light/dark) is the other —
+ * every style has to hold up in both, so each block below sets its own pair.
+ *
+ *   modern   - bordered cards on a plain background
+ *   nocturne - deep field, generous radii, one electric accent
+ *   paper    - borderless cards on a cool grey page
+ *
+ * None of them uses a drop shadow. Shadows were doing the same job as the
+ * card borders and losing: against the weather icons' own soft edges they
+ * read as grime rather than lift. Separation comes from tone and, in
+ * nocturne, from a glow on the accent only.
  * ------------------------------------------------------------------- */
 
-/* --- Material -------------------------------------------------------- */
-/* The palette already puts --card a tonal step away from --background, so
-   borders would only add noise. Dropping them is what makes this read as
-   Material rather than as the modern style in different colours. */
-[data-style="material"] {
-  --border: transparent;
-  --radius: 1.125rem;
-}
-
-/* Separators inside cards still need to read, but as a faint tint of the
-   surface rather than a drawn line. */
-[data-style="material"] :is([class*="border-t"], [class*="border-b"]) {
-  border-color: color-mix(in oklab, currentColor 12%, transparent);
-}
-
-/* Flat: Material You separates things with colour, not elevation, so drop
-   every shadow. Specificity beats the utility class, so no !important. */
-[data-style="material"] [class*="shadow"] {
+:where([data-style]) [class*="shadow"] {
   box-shadow: none;
 }
 
-[data-style="material"] [class*="drop-shadow"] {
+:where([data-style]) [class*="drop-shadow"] {
   filter: none;
 }
 
-/* --- Frosted --------------------------------------------------------- */
-/* Glass only reads as glass when there is something behind it, so this also
-   puts a soft brand gradient on the page and makes the page wrapper
-   transparent to let it through. Text colours stay fully opaque — only
-   surfaces become translucent — so contrast holds up.
-   backdrop-filter is applied by attribute substring match on Tailwind's
-   generated class names, which keeps it contained to this style instead of
-   touching every component. */
-[data-style="frosted"] {
-  --background: oklch(1 0 0 / 0);
-  --card: oklch(1 0 0 / 0.55);
-  --popover: oklch(1 0 0 / 0.85);
-  --border: oklch(0.55 0.05 270 / 0.28);
-  --muted: oklch(1 0 0 / 0.45);
+/* --- Nocturne -------------------------------------------------------- */
+/* The deep moodboard: near-black navy, cards a clear tonal step above it,
+   one electric cyan carrying every active state. Radii run large (the pill
+   and capsule language) and rules inside cards are dashed hairlines. */
+[data-style="nocturne"] {
+  --radius: 1.1rem;
+  --background: oklch(0.955 0.006 250);
+  --foreground: oklch(0.17 0.03 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.17 0.03 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.17 0.03 255);
+  --primary: oklch(0.6 0.15 230);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.012 245);
+  --muted: oklch(0.94 0.012 245);
+  --muted-foreground: oklch(0.52 0.035 250);
+  --accent: oklch(0.93 0.03 230);
+  --accent-foreground: oklch(0.3 0.09 235);
+  --border: oklch(0.6 0.03 250 / 0.16);
+  --ring: oklch(0.6 0.15 230);
+  --chart-rain: oklch(0.62 0.16 232);
+  --track-dusk: oklch(0.9 0.02 250);
 }
 
-[data-style="frosted"].dark {
-  --background: oklch(0 0 0 / 0);
-  --card: oklch(1 0 0 / 0.08);
-  --popover: oklch(0.2 0.03 265 / 0.9);
-  --border: oklch(1 0 0 / 0.16);
-  --muted: oklch(1 0 0 / 0.1);
+[data-style="nocturne"].dark {
+  --background: oklch(0.17 0.028 255);
+  --foreground: oklch(0.97 0.006 245);
+  --card: oklch(0.235 0.032 257);
+  --card-foreground: oklch(0.97 0.006 245);
+  --popover: oklch(0.24 0.032 257);
+  --popover-foreground: oklch(0.97 0.006 245);
+  --primary: oklch(0.74 0.15 225);
+  --primary-foreground: oklch(0.15 0.03 255);
+  --secondary: oklch(0.29 0.035 258);
+  --secondary-foreground: oklch(0.97 0.006 245);
+  --muted: oklch(0.29 0.035 258);
+  --muted-foreground: oklch(0.72 0.03 245);
+  --accent: oklch(0.33 0.055 240);
+  --accent-foreground: oklch(0.9 0.08 225);
+  --border: oklch(1 0 0 / 0.08);
+  --input: oklch(1 0 0 / 0.12);
+  --ring: oklch(0.74 0.15 225);
+  --chart-rain: oklch(0.74 0.15 228);
+  --track-dusk: oklch(0.3 0.03 258);
 }
 
-[data-style="frosted"] body {
-  background-color: oklch(0.96 0.015 285);
+/* The page itself falls away towards the bottom, which is what stops a long
+   scroll of flat cards from reading as a spreadsheet. */
+[data-style="nocturne"] body,
+[data-style="nocturne"] .app-sheet {
   background-image: linear-gradient(
-    160deg,
-    oklch(0.9 0.05 310) 0%,
-    oklch(0.88 0.06 275) 55%,
-    oklch(0.93 0.03 250) 100%
+    175deg,
+    oklch(0.97 0.008 245) 0%,
+    oklch(0.94 0.012 250) 100%
   );
   background-attachment: fixed;
   min-height: 100dvh;
 }
 
-[data-style="frosted"].dark body {
-  background-color: oklch(0.16 0.03 275);
+[data-style="nocturne"].dark body,
+[data-style="nocturne"].dark .app-sheet {
   background-image: linear-gradient(
-    160deg,
-    oklch(0.26 0.06 300) 0%,
-    oklch(0.19 0.05 272) 55%,
-    oklch(0.14 0.03 255) 100%
+    175deg,
+    oklch(0.195 0.03 252) 0%,
+    oklch(0.145 0.025 258) 100%
   );
 }
 
-[data-style="frosted"] :is([class*="bg-card"], [class*="bg-popover"], [class*="bg-muted"]) {
-  backdrop-filter: blur(18px) saturate(150%);
+/* Hairline dashed rules, straight from the widget moodboard.
+   ~= and not *=: "border-border/60" contains the substring "border-b", so a
+   substring match dashes every card's whole outline instead of the rules
+   inside it. ~= matches the class token exactly. */
+[data-style="nocturne"] :is([class~="border-t"], [class~="border-b"]) {
+  border-style: dashed;
+  border-color: color-mix(in oklab, currentColor 20%, transparent);
 }
 
-/*
- * Bars pinned to the viewport — the tab bar, a sticky header — sit on
- * --background, which is fully transparent here, so they would let the page
- * scroll through them. Give them their own glass.
+/* The one place a shadow earns its keep: a glow under the accent, so the
+   active tab and primary button lift without a grey smear. */
+[data-style="nocturne"] [class*="bg-primary"] {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent),
+    0 6px 20px -6px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+
+[data-style="nocturne"] .map-precip {
+  background-color: oklch(0.97 0.005 250);
+}
+
+[data-style="nocturne"].dark .map-precip {
+  background-color: oklch(0.21 0.025 258);
+}
+
+/* --- Paper ----------------------------------------------------------- */
+/* The light moodboard: pure white cards on a cool grey page, no borders at
+   all. Separation is the page tint alone, which is why the radius is large
+   and the cards are given room to breathe. */
+[data-style="paper"] {
+  --radius: 1.25rem;
+  --background: oklch(0.945 0.006 258);
+  --foreground: oklch(0.21 0.04 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.04 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.04 260);
+  --primary: oklch(0.26 0.06 262);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.006 258);
+  --secondary-foreground: oklch(0.26 0.06 262);
+  --muted: oklch(0.955 0.006 258);
+  --muted-foreground: oklch(0.55 0.03 258);
+  --accent: oklch(0.955 0.006 258);
+  --accent-foreground: oklch(0.26 0.06 262);
+  --border: transparent;
+  --input: oklch(0.9 0.01 258);
+  --ring: oklch(0.26 0.06 262);
+  --chart-rain: oklch(0.66 0.14 244);
+  --track-dusk: oklch(0.91 0.012 258);
+}
+
+[data-style="paper"].dark {
+  --background: oklch(0.155 0.012 262);
+  --foreground: oklch(0.97 0.004 250);
+  --card: oklch(0.215 0.016 262);
+  --card-foreground: oklch(0.97 0.004 250);
+  --popover: oklch(0.225 0.016 262);
+  --popover-foreground: oklch(0.97 0.004 250);
+  --primary: oklch(0.93 0.01 255);
+  --primary-foreground: oklch(0.2 0.02 262);
+  --secondary: oklch(0.27 0.018 262);
+  --secondary-foreground: oklch(0.97 0.004 250);
+  --muted: oklch(0.27 0.018 262);
+  --muted-foreground: oklch(0.7 0.02 255);
+  --accent: oklch(0.27 0.018 262);
+  --accent-foreground: oklch(0.97 0.004 250);
+  --border: transparent;
+  --input: oklch(1 0 0 / 0.14);
+  --ring: oklch(0.8 0.02 255);
+  --chart-rain: oklch(0.72 0.14 244);
+  --track-dusk: oklch(0.3 0.015 262);
+}
+
+/* --border is transparent, so a rule drawn inside a card would vanish with
+   it. Give the in-card separators their own faint ink. */
+[data-style="paper"] :is([class~="border-t"], [class~="border-b"]) {
+  border-color: color-mix(in oklab, currentColor 10%, transparent);
+}
+
+/* Bars pinned to the viewport sit on --background and would otherwise let
+   the page scroll visibly through them. */
+[data-style="paper"] :is([class*="fixed"], [class*="sticky"])[class*="bg-background"] {
+  background-color: var(--background);
+}
+
+[data-style="paper"] .map-precip {
+  background-color: oklch(0.98 0.004 258);
+}
+
+[data-style="paper"].dark .map-precip {
+  background-color: oklch(0.22 0.014 262);
+}
+
+/* ---------------------------------------------------------------------
+ * Layout per style.
  *
- * Note: write backdrop-filter unprefixed only. Adding the -webkit- duplicate
- * makes lightningcss drop BOTH, which silently left the whole frosted style
- * with no blur at all.
- */
-[data-style="frosted"] :is([class*="fixed"], [class*="sticky"])[class*="bg-background"] {
-  background-color: oklch(1 0 0 / 0.72);
-  backdrop-filter: blur(28px) saturate(150%);
+ * Colour alone made nocturne and paper read as one design in two palettes,
+ * so the two take opposite positions on the same page:
+ *
+ *   modern   - bordered cards, evenly spaced. The baseline; unchanged.
+ *   nocturne - one continuous sheet. Cards give up their fill, border and
+ *              corners and run edge to edge, separated by dashed hairlines.
+ *              Dense, so the week reads as a single column of data.
+ *   paper    - discrete blocks. Cards keep a lot of white, a large corner
+ *              and a wide gutter between them, floating on the grey page.
+ *
+ * The hooks (.app-stack, .app-section, .app-card, .app-section-title) are
+ * on the markup rather than matched out of utility class strings, which
+ * broke the moment a class contained another as a substring.
+ * ------------------------------------------------------------------- */
+
+/* --- Nocturne: one continuous sheet ---------------------------------- */
+
+[data-style="nocturne"] .app-stack > * + * {
+  margin-top: 0;
 }
 
-[data-style="frosted"].dark :is([class*="fixed"], [class*="sticky"])[class*="bg-background"] {
-  background-color: oklch(0.17 0.03 272 / 0.78);
+[data-style="nocturne"] .app-card {
+  background-color: transparent;
+  border-radius: 0;
+  border-width: 0 0 1px 0;
+  border-bottom-style: dashed;
+  border-bottom-color: color-mix(in oklab, var(--foreground) 16%, transparent);
+  /* Out past the section's px-5 and back in again, so the hairline spans
+     the full width the way the widget's does.
+
+     The explicit width is not redundant: most of these cards are buttons
+     carrying Tailwind's w-full, and a resolved width:100% beats the
+     negative margins — the card slides left without growing and stops
+     40px short of the right edge, which throws it out of line with the
+     one card that is a plain div. */
+  margin-inline: -1.25rem;
+  width: calc(100% + 2.5rem);
+  padding-inline: 1.25rem;
+  padding-block: 1.25rem;
 }
 
-/*
- * Full-screen sheets (a day, an alert) are a different case: they replace the
- * page rather than floating over it, so any translucency shows the screen
- * underneath and the two read as one jumbled layout. Give them the same
- * gradient as the page, fully opaque — their own cards supply the glass.
- */
-[data-style="frosted"] .app-sheet {
-  background-color: oklch(0.96 0.015 285);
-  background-image: linear-gradient(
-    160deg,
-    oklch(0.9 0.05 310) 0%,
-    oklch(0.88 0.06 275) 55%,
-    oklch(0.93 0.03 250) 100%
-  );
-  background-attachment: fixed;
+/* The last band has nothing under it to be separated from. */
+[data-style="nocturne"] .app-stack > .app-section:last-child .app-card {
+  border-bottom-width: 0;
 }
 
-[data-style="frosted"].dark .app-sheet {
-  background-color: oklch(0.16 0.03 275);
-  background-image: linear-gradient(
-    160deg,
-    oklch(0.26 0.06 300) 0%,
-    oklch(0.19 0.05 272) 55%,
-    oklch(0.14 0.03 255) 100%
-  );
+[data-style="nocturne"] .app-section {
+  padding-bottom: 0;
 }
 
-/* Leaflet paints its own white container; keep the map opaque so radar
-   tiles stay readable against the gradient. */
-[data-style="frosted"] .map-precip {
-  background-color: oklch(0.98 0.005 260);
+[data-style="nocturne"] .app-section-title {
+  margin-bottom: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
-[data-style="frosted"].dark .map-precip {
-  background-color: oklch(0.22 0.02 265);
+/* The tick beside a heading picks up the accent rather than the ink — it
+   is the only chrome on an otherwise unbroken field. */
+[data-style="nocturne"] .app-section-title > span:first-child {
+  background-color: var(--primary);
+}
+
+/* Inside a sheet there is no section to bleed out of, so the card keeps its
+   own shape and only loses the fill. */
+[data-style="nocturne"] .app-sheet .app-card {
+  margin-inline: 0;
+  width: 100%;
+}
+
+/* --- Paper: discrete floating blocks --------------------------------- */
+
+[data-style="paper"] .app-stack > * + * {
+  margin-top: 1.5rem;
+}
+
+[data-style="paper"] .app-card {
+  border-radius: 1.75rem;
+  border-width: 0;
+  padding: 1.5rem;
+}
+
+/* The ten-day list draws its own rows; padding there would double up. */
+[data-style="paper"] .app-card:has(> [class~="divide-y"]),
+[data-style="paper"] .app-card[class~="divide-y"] {
+  padding: 0.5rem 0;
+}
+
+[data-style="paper"] .app-section-title {
+  margin-bottom: 0.75rem;
+  padding-inline: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* A coloured tick next to a small-caps label reads as a bullet, not a rule.
+   The label carries the hierarchy on its own here. */
+[data-style="paper"] .app-section-title > span:first-child {
+  display: none;
 }

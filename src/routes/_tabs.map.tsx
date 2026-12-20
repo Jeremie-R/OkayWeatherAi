@@ -80,7 +80,7 @@ function MapPage() {
             <MapSkeleton />
           )}
 
-          <div className="rounded-3xl border border-border/60 bg-card p-4">
+          <div className="app-card rounded-3xl border border-border/60 bg-card p-4">
             {q.isLoading && <p className="text-xs text-muted-foreground">Loading radar…</p>}
             {q.isError && (
               <p className="text-xs text-muted-foreground">Couldn't load radar data.</p>

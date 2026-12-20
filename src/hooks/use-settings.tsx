@@ -16,10 +16,7 @@ import {
   saveSettings,
   type Settings,
 } from "@/lib/settings";
-import { applyMaterialPalette, clearMaterialPalette } from "@/lib/materialyou";
-import { getMaterialYouPalette, setWidgetConfig } from "@/lib/native";
-import { paletteFromSeed } from "@/lib/palette";
-import { WALLPAPER } from "@/lib/settings";
+import { setWidgetConfig } from "@/lib/native";
 
 interface SettingsContextValue {
   settings: Settings;
@@ -49,38 +46,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     applySettings(settings);
     saveSettings(settings);
   }, [settings, hydrated]);
-
-  // Material style: either Android's wallpaper ramps or ramps generated from
-  // the chosen colour. Re-runs on theme changes because light and dark map to
-  // different shades of the same palette.
-  useEffect(() => {
-    if (!hydrated) return;
-    if (settings.style !== "material") {
-      clearMaterialPalette();
-      return;
-    }
-    const resolved = resolveTheme(settings.theme);
-
-    if (settings.materialColor !== WALLPAPER) {
-      applyMaterialPalette(paletteFromSeed(settings.materialColor), resolved);
-      return;
-    }
-
-    let cancelled = false;
-    void getMaterialYouPalette().then((palette) => {
-      if (cancelled) return;
-      if (palette.available && palette.colors) {
-        applyMaterialPalette(palette.colors, resolved);
-      } else {
-        // Web build, or Android below 12 — fall back to the brand colour so
-        // the style still looks like itself rather than doing nothing.
-        applyMaterialPalette(paletteFromSeed("#9e93c7"), resolved);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [settings.style, settings.materialColor, settings.theme, hydrated]);
 
   // The home-screen widget draws the same icons as the app, so push the pack
   // across whenever it changes. Skipped on the first render after hydration —

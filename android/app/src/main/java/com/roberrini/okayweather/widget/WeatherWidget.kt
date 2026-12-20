@@ -121,6 +121,11 @@ class WeatherWidget : GlanceAppWidget() {
             write(context) { prefs -> prefs[PACK_KEY] = pack }
         }
 
+        /**
+         * Both widgets read the same keys, so every write has to reach both
+         * — otherwise placing the wide one would leave it on whatever the
+         * pill last happened to store.
+         */
         private suspend fun write(
             context: Context,
             block: (MutablePreferences) -> Unit,
@@ -130,6 +135,7 @@ class WeatherWidget : GlanceAppWidget() {
                 updateAppWidgetState(context, id, block)
             }
             WeatherWidget().updateAll(context)
+            WideWeatherWidget.write(context, block)
         }
     }
 }

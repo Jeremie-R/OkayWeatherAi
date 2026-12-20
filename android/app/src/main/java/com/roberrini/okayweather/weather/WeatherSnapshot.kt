@@ -25,6 +25,14 @@ data class WeatherSnapshot(
     val lon: Double,
     /** Next-hour minutely precipitation, absolute timestamps. */
     val minutely: List<MinutelyPrecip>,
+    /**
+     * Place label for the wide widget. The pinned name when Settings has one,
+     * else the tail of OWM's IANA zone ("Europe/Amsterdam" -> "Amsterdam"),
+     * which is free and right far more often than it is wrong.
+     */
+    val place: String = "",
+    /** Today first. Empty on a snapshot written by an older build. */
+    val daily: List<DayForecast> = emptyList(),
 ) {
     /** Age of the observation in minutes (OWM's `current.dt`, not our fetch time). */
     fun ageMinutes(nowMs: Long = System.currentTimeMillis()): Long =
@@ -53,6 +61,19 @@ data class WeatherSnapshot(
         put("minutely", JSONArray().apply {
             minutely.forEach { put(JSONObject().put("dt", it.dt).put("mm", it.mm)) }
         })
+        put("place", place)
+        put("daily", JSONArray().apply {
+            daily.forEach {
+                put(
+                    JSONObject()
+                        .put("dt", it.dt)
+                        .put("icon", it.icon)
+                        .put("min", it.minC)
+                        .put("max", it.maxC)
+                        .put("pop", it.pop),
+                )
+            }
+        })
     }.toString()
 
     companion object {
@@ -73,12 +94,35 @@ data class WeatherSnapshot(
                     val p = arr.getJSONObject(i)
                     MinutelyPrecip(p.getLong("dt"), p.getDouble("mm"))
                 },
+                place = o.optString("place", ""),
+                daily = o.optJSONArray("daily")?.let { d ->
+                    List(d.length()) { i ->
+                        val x = d.getJSONObject(i)
+                        DayForecast(
+                            dt = x.getLong("dt"),
+                            icon = x.getString("icon"),
+                            minC = x.getDouble("min"),
+                            maxC = x.getDouble("max"),
+                            pop = x.optDouble("pop", 0.0),
+                        )
+                    }
+                } ?: emptyList(),
             )
         } catch (e: JSONException) {
             null
         }
     }
 }
+
+/** One day of the outlook, for the wide widget's capsule row. */
+data class DayForecast(
+    val dt: Long,
+    val icon: String,
+    val minC: Double,
+    val maxC: Double,
+    /** Probability of precipitation, 0..1. Drives the capsule's water fill. */
+    val pop: Double,
+)
 
 /** SharedPreferences-backed store for the last snapshot. */
 object WeatherStore {
