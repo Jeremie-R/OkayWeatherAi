@@ -241,7 +241,7 @@ private fun DayCapsule(day: DayForecast, pack: IconPack) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(ImageProvider(background))
-            .padding(vertical = 4.dp),
+            .padding(vertical = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -259,13 +259,16 @@ private fun DayCapsule(day: DayForecast, pack: IconPack) {
                 ),
                 maxLines = 1,
             )
-            Spacer(modifier = GlanceModifier.height(2.dp))
+            // Weighted spacers, not fixed ones: the capsule is as tall as the
+            // row allows, and centring three short lines in it leaves a band
+            // of dead space above and below them.
+            Spacer(modifier = GlanceModifier.defaultWeight())
             Image(
                 provider = ImageProvider(WeatherIcons.drawableFor(pack, day.icon)),
                 contentDescription = null,
                 modifier = GlanceModifier.size(20.dp),
             )
-            Spacer(modifier = GlanceModifier.height(2.dp))
+            Spacer(modifier = GlanceModifier.defaultWeight())
             Text(
                 text = "${day.maxC.roundToInt()}°",
                 modifier = GlanceModifier.fillMaxWidth(),

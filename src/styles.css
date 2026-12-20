@@ -417,8 +417,15 @@
   border-bottom-style: dashed;
   border-bottom-color: color-mix(in oklab, var(--foreground) 16%, transparent);
   /* Out past the section's px-5 and back in again, so the hairline spans
-     the full width the way the widget's does. */
+     the full width the way the widget's does.
+
+     The explicit width is not redundant: most of these cards are buttons
+     carrying Tailwind's w-full, and a resolved width:100% beats the
+     negative margins — the card slides left without growing and stops
+     40px short of the right edge, which throws it out of line with the
+     one card that is a plain div. */
   margin-inline: -1.25rem;
+  width: calc(100% + 2.5rem);
   padding-inline: 1.25rem;
   padding-block: 1.25rem;
 }
@@ -451,6 +458,7 @@
    own shape and only loses the fill. */
 [data-style="nocturne"] .app-sheet .app-card {
   margin-inline: 0;
+  width: 100%;
 }
 
 /* --- Paper: discrete floating blocks --------------------------------- */
