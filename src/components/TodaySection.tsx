@@ -29,6 +29,18 @@ import { buildUpcomingRain } from "@/lib/upcomingRain";
 import { UpcomingRainChart } from "./UpcomingRainSection";
 import { SunArc } from "./SunMoonSection";
 
+/**
+ * The share of the Now card's plot height the rain bars may fill.
+ *
+ * The day view gives rain a card of its own, where a tall bar is the
+ * subject. Here it shares the plot with the temperature line, and that line
+ * is what the card is about — unbounded, a single wet hour drew a bar to the
+ * top of the card and read as a downpour next to the day view's quieter
+ * blocks. Capping the band keeps the bars honest against the same ladder
+ * while leaving them clearly secondary to the line.
+ */
+const RAIN_BAND = 0.45;
+
 export function TodaySection({
   data,
   locName,
@@ -73,7 +85,9 @@ export function TodaySection({
   // the same bars as a downpour. The tallest bar carries the value, so the
   // scale stays readable without an axis down the side.
   const rainPeak = Math.max(...chartData.map((d) => d.rain), 0);
-  const rainCeiling = bandCeiling(rainPeak, RAIN_LADDER);
+  // Divided by the band, so a bar at the ladder's ceiling reaches that
+  // fraction of the plot and no more.
+  const rainCeiling = bandCeiling(rainPeak, RAIN_LADDER) / RAIN_BAND;
 
   // Icon row: show first, last, and any change vs. previous
   const iconCodes = slice.map((h) => h.weather[0].icon);
@@ -167,8 +181,8 @@ export function TodaySection({
                 dataKey="rain"
                 fill="var(--chart-rain)"
                 radius={[6, 6, 0, 0]}
-                barSize={14}
-                opacity={hasRain ? 0.9 : 0}
+                barSize={12}
+                opacity={hasRain ? 0.75 : 0}
               />
               <Line
                 yAxisId="temp"
