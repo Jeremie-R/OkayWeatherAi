@@ -49,11 +49,18 @@ android {
 
     buildTypes {
         release {
-            // R8 is left off deliberately: this app's surface is a Capacitor
-            // WebView bridge plus Glance composables, both of which resolve
-            // classes reflectively, so shrinking needs its own test pass
-            // before it can be trusted in a store build.
-            minifyEnabled = false
+            // R8 on, with keep rules in proguard-rules.pro for the two things
+            // here that resolve classes at runtime: the Capacitor bridge,
+            // which looks a plugin up by annotation name, and Glance, whose
+            // receivers the framework constructs. Play flags an unobfuscated
+            // build, and from Feb 2027 it affects visibility.
+            //
+            // Both surfaces fail at runtime rather than at build time if a
+            // rule is wrong, so a release build needs an install-and-drive
+            // pass: open the app, change a setting, and check both widgets
+            // still render.
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // null when keystore.properties is absent -> unsigned release.
             signingConfig = signingConfigs.findByName('release')
