@@ -1,3 +1,5 @@
-The rain bars on the Now card were drawn taller than the same rain in the day view, which made a passing shower look heavier than it was. They now share a scale with the detailed chart and sit under the temperature line, where they belong.
+Two fixes.
 
-If you are arriving from an older version: the appearance styles have been rebuilt as Modern, Nocturne and Paper, there is a new Minimal icon set, and a 4x2 home-screen widget shows the days ahead.
+The chart tooltip drew a white panel in dark mode, which left its hour label white on white and unreadable. It now follows the theme.
+
+In the day view, the shaded column marking the hours you are in sat slightly off from the hour labels and icons beneath it — drifting right earlier in the day and left later on. It is now centred on its column in all three charts.
