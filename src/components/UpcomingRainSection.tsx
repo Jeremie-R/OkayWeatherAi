@@ -1,6 +1,7 @@
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
 import type { OneCallResponse } from "@/lib/owm";
 import { buildUpcomingRain } from "@/lib/upcomingRain";
+import { TOOLTIP_PROPS } from "@/lib/chart-theme";
 
 export function UpcomingRainSection({
   data,
@@ -65,11 +66,7 @@ export function UpcomingRainChart({
         <YAxis hide domain={[0, "dataMax + 0.2"]} />
         <Tooltip
           cursor={{ stroke: "var(--muted-foreground)", strokeOpacity: 0.3 }}
-          contentStyle={{
-            borderRadius: 12,
-            border: "1px solid var(--border)",
-            fontSize: 12,
-          }}
+          {...TOOLTIP_PROPS}
           labelFormatter={(v: number) => (v === 0 ? "now" : `+${v} min`)}
           formatter={(v: number) => [`${v.toFixed(2)} mm/h`, "Rain"]}
         />

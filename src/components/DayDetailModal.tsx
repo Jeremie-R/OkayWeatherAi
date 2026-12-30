@@ -35,6 +35,7 @@ import {
 import { buildCtx, pickQuote } from "@/lib/quotes";
 import { buildUpcomingRain } from "@/lib/upcomingRain";
 import { UpcomingRainChart } from "./UpcomingRainSection";
+import { TOOLTIP_PROPS } from "@/lib/chart-theme";
 import {
   type AirQuality,
   aqiTier,
@@ -442,7 +443,7 @@ export function DayDetailModal({
                   -mx-2 wrapper reproduces exactly the px-1 it had when it sat in
                   the (16px narrower) card. */}
               <div className="relative -mx-2">
-                <CurrentBlockBand index={currentBlock} className="top-7 bottom-0" />
+                <CurrentBlockBand index={currentBlock} className="top-7 bottom-0" scale="point" />
                 <div className="h-44">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart
@@ -457,14 +458,7 @@ export function DayDetailModal({
                         interval={1}
                       />
                       <YAxis hide domain={["dataMin - 2", "dataMax + 2"]} />
-                      <Tooltip
-                        contentStyle={{
-                          borderRadius: 12,
-                          border: "1px solid var(--border)",
-                          fontSize: 12,
-                        }}
-                        formatter={(v: number) => [`${v}°`, "Temp"]}
-                      />
+                      <Tooltip {...TOOLTIP_PROPS} formatter={(v: number) => [`${v}°`, "Temp"]} />
                       <Line
                         type="monotone"
                         dataKey="temp"
@@ -519,11 +513,7 @@ export function DayDetailModal({
                       />
                       <YAxis hide domain={[0, rainCeiling]} />
                       <Tooltip
-                        contentStyle={{
-                          borderRadius: 12,
-                          border: "1px solid var(--border)",
-                          fontSize: 12,
-                        }}
+                        {...TOOLTIP_PROPS}
                         formatter={(v: number, _n, p) => [`${v} mm · ${p.payload.pop}%`, "Rain"]}
                       />
                       <Bar dataKey="rain" radius={[6, 6, 0, 0]}>
@@ -561,11 +551,7 @@ export function DayDetailModal({
                     />
                     <YAxis hide domain={[0, windCeiling]} />
                     <Tooltip
-                      contentStyle={{
-                        borderRadius: 12,
-                        border: "1px solid var(--border)",
-                        fontSize: 12,
-                      }}
+                      {...TOOLTIP_PROPS}
                       formatter={(v: number, _n, p) => {
                         const deg = (p?.payload as { windDeg: number | null })?.windDeg;
                         const dir = deg != null ? ` · ${cardinalFromDeg(deg)}` : "";
@@ -649,14 +635,46 @@ export function DayDetailModal({
  * `CHART_MARGIN_X + i * bandWidth`. That matches Recharts to the pixel and has
  * no special case at either end.
  */
-function CurrentBlockBand({ index, className = "" }: { index: number; className?: string }) {
+/**
+ * The soft column marking the block the user is in.
+ *
+ * [scale] has to match the chart underneath, because Recharts places a
+ * category differently in each:
+ *
+ *   band  - BarChart. Category i owns the whole slot from i/BLOCKS to
+ *           (i+1)/BLOCKS, and the bar is centred inside it.
+ *   point - LineChart. There are no slots; tick i sits on the single point
+ *           i/(BLOCKS-1), with the first on the left edge and the last on
+ *           the right.
+ *
+ * Drawing slots over a line chart put the band half a slot right of the
+ * tick at 00h and half a slot left of it by the end of the day — which is
+ * why the band looked offset from the hour labels and icons below it.
+ */
+function CurrentBlockBand({
+  index,
+  className = "",
+  scale = "band",
+}: {
+  index: number;
+  className?: string;
+  scale?: "band" | "point";
+}) {
   if (index < 0 || index >= BLOCKS) return null;
-  const band = `((100% - ${2 * CHART_MARGIN_X}px) / ${BLOCKS})`;
+  const plot = `(100% - ${2 * CHART_MARGIN_X}px)`;
+  // The band keeps a slot's width in both cases, so the marker looks the
+  // same from chart to chart; only where it is anchored changes.
+  const width = `(${plot} / ${BLOCKS})`;
+  const left =
+    scale === "point"
+      ? // Centred on the tick.
+        `calc(${CHART_MARGIN_X}px + ${plot} * ${index} / ${BLOCKS - 1} - ${width} / 2)`
+      : `calc(${CHART_MARGIN_X}px + ${width} * ${index})`;
   return (
     <div
       aria-hidden
       className={`pointer-events-none absolute rounded-md bg-foreground/[0.07] ${className}`}
-      style={{ left: `calc(${CHART_MARGIN_X}px + ${band} * ${index})`, width: `calc(${band})` }}
+      style={{ left, width: `calc(${width})` }}
     />
   );
 }

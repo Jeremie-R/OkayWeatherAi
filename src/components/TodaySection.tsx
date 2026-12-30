@@ -28,6 +28,7 @@ import { formatHour, formatMm, formatTemp, toDisplayTemp } from "@/lib/units";
 import { buildUpcomingRain } from "@/lib/upcomingRain";
 import { UpcomingRainChart } from "./UpcomingRainSection";
 import { SunArc } from "./SunMoonSection";
+import { TOOLTIP_PROPS } from "@/lib/chart-theme";
 
 /**
  * The share of the Now card's plot height the rain bars may fill.
@@ -167,11 +168,7 @@ export function TodaySection({
               <YAxis yAxisId="temp" hide domain={["dataMin - 2", "dataMax + 2"]} />
               <Tooltip
                 cursor={{ fill: "var(--muted)", opacity: 0.4 }}
-                contentStyle={{
-                  borderRadius: 12,
-                  border: "1px solid var(--border)",
-                  fontSize: 12,
-                }}
+                {...TOOLTIP_PROPS}
                 formatter={(value: number, name: string) =>
                   name === "rain" ? [`${value} mm`, "Rain"] : [`${value}°`, "Temp"]
                 }
